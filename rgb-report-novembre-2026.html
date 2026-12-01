@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RGB Protocol on Bitcoin — Report Performance Novembre 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Palette sito — da palette-grandezza-immagini.md */
+    --navy: #0F0F2E;
+    --bg: #F7FAFC;
+    --bg-alt: #EDF2F7;
+    --card: #FFFFFF;
+    --border: #E2E0F0;
+    --text-main: #1A202C;
+    --text-mid: #2D3748;
+    --text-secondary: #4A5568;
+    --text-light: #718096;
+    --accent-blue: #2B6CB0;
+    --accent-blue-dark: #215387;
+    --logo-red: #E85A3A;
+    --logo-green: #52C47A;
+    --logo-blue: #5B9BD5;
+    --status-good: #52C47A;
+    --status-warn: #E85A3A;
+    /* Identità per sezione/canale — vedi h2 .dot-lg / .dot-pair */
+    --channel-search: var(--accent-blue);
+    --channel-x: var(--logo-green);
+    --channel-site: #B8860B;
+    --channel-community: #8A63D2;
+    --channel-reddit: #FF4500;
+    /* Tint di sfondo per stati/pill/callout */
+    --tint-good: #EAF9F0;
+    --tint-warn: #FEF0ED;
+    --tint-info: #EAF1FA;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12141C;
+      --bg-alt: #1B1E29;
+      --card: #1C1F2B;
+      --border: #30354A;
+      --text-main: #EDEFF5;
+      --text-mid: #C9CEDC;
+      --text-secondary: #A6ABC0;
+      --text-light: #7B8098;
+      --navy: #EDEFF5;
+      --accent-blue: #6AA9E0;
+      --accent-blue-dark: #4E8CC8;
+      --logo-red: #FF8A66;
+      --logo-green: #6FE0A0;
+      --logo-blue: #8FC3ED;
+      --status-good: #6FE0A0;
+      --status-warn: #FF8A66;
+      --channel-site: #E3B33F;
+      --channel-community: #B79CF0;
+      --channel-reddit: #FF7A50;
+      --tint-good: #16301F;
+      --tint-warn: #3A2118;
+      --tint-info: #16283D;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12141C;
+    --bg-alt: #1B1E29;
+    --card: #1C1F2B;
+    --border: #30354A;
+    --text-main: #EDEFF5;
+    --text-mid: #C9CEDC;
+    --text-secondary: #A6ABC0;
+    --text-light: #7B8098;
+    --navy: #EDEFF5;
+    --accent-blue: #6AA9E0;
+    --accent-blue-dark: #4E8CC8;
+    --logo-red: #FF8A66;
+    --logo-green: #6FE0A0;
+    --logo-blue: #8FC3ED;
+    --status-good: #6FE0A0;
+    --status-warn: #FF8A66;
+    --channel-site: #E3B33F;
+    --channel-community: #B79CF0;
+    --channel-reddit: #FF7A50;
+    --tint-good: #16301F;
+    --tint-warn: #3A2118;
+    --tint-info: #16283D;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ---------- Header ---------- */
+  header.page-header {
+    background: #0F0F2E;
+    color: #FFFFFF;
+    padding: 48px 24px 40px;
+    margin-bottom: 40px;
+  }
+  header.page-header .wrap { padding-bottom: 0; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--logo-blue);
+    margin: 0 0 8px;
+  }
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .header-sub {
+    color: #B8B6D0;
+    font-size: 15px;
+    margin: 0;
+  }
+  .prev-report-link {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #B8B6D0;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(184,182,208,0.4);
+  }
+  .prev-report-link:hover { color: #FFFFFF; border-bottom-color: #FFFFFF; }
+  /* ---------- Index ---------- */
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 32px;
+    font-size: 13px;
+  }
+  .toc-label {
+    font-weight: 700;
+    color: var(--text-light);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    margin-right: 4px;
+  }
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-main);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .toc a:hover { color: var(--accent-blue); }
+  .toc a .dot-lg { width: 8px; height: 8px; }
+
+  /* ---------- Section shell ---------- */
+  /* Rail colorato sul lato sinistro, alto quanto tutta la sezione — resta
+     visibile per l'intero scroll, non solo nell'istante in cui la incroci.
+     Colore impostato per sezione via --section-accent inline. Uso ::before invece
+     di border-left perché alcune sezioni (Search+X insieme) hanno un gradiente
+     a due colori, non un valore singolo valido per border-color. */
+  section {
+    margin-bottom: 48px;
+    position: relative;
+    padding-left: 20px;
+  }
+  section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--section-accent, var(--border));
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .dot-lg { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  h2 .dot-pair { display: inline-flex; gap: 3px; flex-shrink: 0; }
+  h2 .dot-pair span { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  h3.channel-head {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h3.channel-head .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .section-note {
+    font-size: 13px;
+    color: var(--text-light);
+    margin: 0;
+  }
+
+  /* ---------- Scorecard ---------- */
+  .scorecard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+  }
+  .stat-tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-light);
+    margin: 0 0 8px;
+  }
+  .stat-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-trend {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 100px;
+  }
+  .stat-trend.up { color: var(--status-good); background: var(--tint-good); }
+  .stat-trend.down { color: var(--status-warn); background: var(--tint-warn); }
+  .stat-trend.flat { color: var(--text-light); background: var(--bg-alt); }
+  .stat-caption {
+    font-size: 11px;
+    color: var(--text-light);
+    margin: 0;
+  }
+
+  /* ---------- Week selector ---------- */
+  .period-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 20px;
+  }
+  .period-selector .label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-right: 4px;
+  }
+  .period-btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .period-btn:hover { border-color: var(--accent-blue); }
+  .period-btn.active {
+    background: #0F0F2E;
+    border-color: #0F0F2E;
+    color: #FFFFFF;
+  }
+  .period-current {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--text-light);
+  }
+  .period-current strong { color: var(--text-main); }
+
+  /* ---------- Chart card ---------- */
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .chart-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .chart-title { font-size: 14px; font-weight: 700; margin: 0 0 3px; color: var(--text-main); }
+  .chart-subtitle { font-size: 12px; color: var(--text-light); margin: 0; }
+  .table-toggle {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-blue);
+    background: none;
+    border: 1px solid var(--accent-blue);
+    border-radius: 100px;
+    padding: 4px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .table-toggle:hover { background: var(--tint-info); }
+
+  .chart-svg {
+    width: 100%;
+    height: 150px;
+    display: block;
+    overflow: visible;
+    font-family: 'DM Sans', system-ui, sans-serif;
+  }
+  .chart-svg .axis-line { stroke: var(--border); stroke-width: 1; }
+  .chart-svg .axis-label { fill: var(--text-light); font-size: 9px; }
+  .chart-svg .line-path { fill: none; stroke-width: 2; }
+  .chart-svg .line-area { opacity: 0.12; }
+  .chart-svg .line-dot { cursor: default; }
+  .chart-svg .line-dot:hover { r: 5; }
+
+  .chart-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 720px) {
+    .chart-grid-2 { grid-template-columns: 1fr; }
+  }
+
+  /* Table view (hidden by default) */
+  .table-view {
+    display: none;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 4px;
+  }
+  .table-view.visible { display: table; }
+  .table-view th, .table-view td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-view th {
+    color: var(--text-secondary);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    background: var(--bg-alt);
+  }
+  .table-view thead th:first-child { border-top-left-radius: 6px; }
+  .table-view thead th:last-child { border-top-right-radius: 6px; }
+  .table-view td.num { font-variant-numeric: tabular-nums; }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 100px;
+  }
+  .pill.good { color: var(--status-good); background: var(--tint-good); }
+  .pill.warn { color: var(--status-warn); background: var(--tint-warn); }
+  .pill.new { color: var(--accent-blue); background: var(--tint-info); }
+
+  /* ---------- Macro grid (liste compatte: paesi, referrer, dispositivi) ---------- */
+  .macro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .macro-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .macro-card h3 {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    color: var(--navy);
+  }
+  .macro-list { list-style: none; margin: 0; padding: 0; }
+  .macro-list li {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .macro-list li:last-child { border-bottom: none; }
+  .macro-list .delta { font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .macro-list .delta.up { color: var(--status-good); }
+  .macro-list .delta.down { color: var(--status-warn); }
+  .table-view .delta { font-size: 11px; font-weight: 600; margin-left: 6px; white-space: nowrap; }
+  .table-view .delta.up { color: var(--status-good); }
+  .table-view .delta.down { color: var(--status-warn); }
+
+  /* ---------- Narrative callout ---------- */
+  .callout {
+    border-left: 3px solid var(--accent-blue);
+    background: var(--tint-info);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+  .callout strong { color: var(--text-main); }
+  .callout-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-blue);
+    margin: 0 0 6px;
+  }
+  .callout.howto {
+    border-left-color: var(--border);
+    background: transparent;
+    color: var(--text-light);
+    font-size: 12px;
+    padding: 10px 16px;
+  }
+  .callout.howto strong { color: var(--text-secondary); }
+  .callout.good { border-left-color: var(--status-good); background: var(--tint-good); }
+  .callout.good .callout-title { color: var(--status-good); }
+  .callout.warn { border-left-color: var(--logo-red); background: var(--tint-warn); }
+  .callout.warn .callout-title { color: var(--logo-red); }
+
+  /* ---------- Collapsible detail (approfondimenti) ---------- */
+  details.callout summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  details.callout summary::-webkit-details-marker { display: none; }
+  details.callout summary .callout-title { margin: 0; }
+  details.callout summary::before {
+    content: '▸';
+    color: var(--text-light);
+    font-size: 11px;
+    transition: transform 0.15s;
+    flex-shrink: 0;
+  }
+  details.callout[open] summary::before { transform: rotate(90deg); }
+  details.callout[open] summary { margin-bottom: 8px; }
+  details.callout .detail-body { padding-top: 2px; }
+
+  /* ---------- Footer ---------- */
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-light);
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  /* ---------- Sezioni apribili/chiudibili ---------- */
+  .section-summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .section-summary::-webkit-details-marker { display: none; }
+  .section-summary .section-head { flex: 1; min-width: 0; }
+  .section-summary::after {
+    content: '▾';
+    color: var(--text-light);
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 4px;
+    transition: transform 0.15s;
+  }
+  details[open] > .section-summary::after { transform: rotate(180deg); }
+  details.section-toggle:not([open]) > .section-summary { margin-bottom: 0; }
+  .badge-partial {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--logo-red);
+    background: rgba(232,90,58,0.15);
+    border: 1px solid rgba(232,90,58,0.5);
+    border-radius: 100px;
+    padding: 3px 10px;
+  }
+  /* Tab dei due canali (RGB Hub / Association) */
+  .report-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: 1100px;
+    margin: 20px auto 0;
+    padding: 0 20px;
+  }
+  .report-tab {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-bottom: 3px solid transparent;
+    border-radius: 10px 10px 0 0;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .report-tab:hover { color: var(--text-main); }
+  .report-tab[aria-selected="true"] { color: var(--text-main); border-bottom-color: var(--logo-red); }
+  .report-tab[data-tab="association"][aria-selected="true"] { border-bottom-color: var(--logo-blue); }
+  .report-tab .tab-sub { font-weight: 500; color: var(--text-light); margin-left: 6px; }
+  .tab-panel[hidden] { display: none; }
+</style>
+</head>
+
+<body>
+
+<header class="page-header">
+  <div class="wrap">
+    <p class="eyebrow">RGB Protocol Association</p>
+    <h1>Report Performance — Novembre 2026</h1>
+    <p class="header-sub">rgb.info + @RGB_Bitcoin, 2 – 29 novembre 2026 (4 settimane). Confronto con ottobre (28 settembre – 1 novembre) sulla media giornaliera. Tab separata per rgbprotocol.org e @RGBAssociation</p>
+    <a class="prev-report-link" href="index-report-rgb.html" style="margin-right:20px;">⌂ Tutti i report</a>
+    <a class="prev-report-link" href="https://marijjhodl.github.io/Portfolio/rgb-report-ottobre-2026.html" style="margin-right:20px;">← Report Ottobre 2026</a>
+    <a class="prev-report-link" href="https://marijjhodl.github.io/Portfolio/rgb-report-2-15-novembre-2026.html">← Report 2–15 novembre</a>
+  </div>
+</header>
+
+<div class="report-tabs" role="tablist" aria-label="Canali del report">
+  <button class="report-tab" role="tab" data-tab="hub" id="tab-hub" aria-controls="panel-hub" aria-selected="true">RGB Hub<span class="tab-sub">rgb.info</span></button>
+  <button class="report-tab" role="tab" data-tab="association" id="tab-association" aria-controls="panel-association" aria-selected="false">Association<span class="tab-sub">rgbprotocol.org</span></button>
+</div>
+
+<div class="wrap tab-panel" id="panel-hub">
+
+  <nav class="toc">
+    <span class="toc-label">In questa pagina</span>
+    <a href="#scorecard"><span class="dot-lg" style="background:var(--navy);"></span>Il mese in breve</a>
+    <a href="#query-performance"><span class="dot-lg" style="background:var(--channel-search);"></span>Query performance</a>
+    <a href="#weekly-comparison"><span class="dot-lg" style="background:linear-gradient(180deg, var(--channel-search) 50%, var(--channel-x) 50%);"></span>Andamento</a>
+    <a href="#daily-drilldown"><span class="dot-lg" style="background:linear-gradient(180deg, var(--channel-search) 50%, var(--channel-x) 50%);"></span>Dettaglio giornaliero</a>
+    <a href="#site-macro"><span class="dot-lg" style="background:var(--channel-site);"></span>Sito</a>
+    <a href="#community-calls"><span class="dot-lg" style="background:var(--channel-community);"></span>Community Call</a>
+  </nav>
+
+  <!-- ================= SCORECARD (SEARCH + X) ================= -->
+  <section id="scorecard" style="--section-accent:var(--navy);">
+    <div class="section-head">
+      <h2>Il mese in breve</h2>
+      <p class="section-note">Novembre (2 – 29 nov, 28 giorni) vs ottobre (28 set – 1 nov, 35 giorni) · periodi di durata diversa: il confronto è sulla media giornaliera</p>
+    </div>
+    <div class="scorecard-grid">
+      <div class="stat-tile">
+        <p class="stat-label">Click Search</p>
+        <div class="stat-value-row">
+          <span class="stat-value">104</span>
+          <span class="stat-trend down">▼ −43%/giorno</span>
+        </div>
+        <p class="stat-caption">3,7/giorno vs 6,5 a ottobre (229 in totale) · CTR 2,36% vs 4,29%</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Impression Search</p>
+        <div class="stat-value-row">
+          <span class="stat-value">4.398</span>
+          <span class="stat-trend up">▲ +3%/giorno</span>
+        </div>
+        <p class="stat-caption">157/giorno vs 152 a ottobre (5.335 in totale) · picco a fine mese, vedi Andamento</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Posizione — query brandizzate</p>
+        <div class="stat-value-row">
+          <span class="stat-value">1,46</span>
+          <span class="stat-trend up">▲ da 1,63</span>
+        </div>
+        <p class="stat-caption">media ponderata per impression, 4 query brand escluso "rgb protocol" · 81 impression (174 a ottobre)</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Follower X</p>
+        <div class="stat-value-row">
+          <span class="stat-value">29,4K</span>
+          <span class="stat-trend up">▲ +2.200</span>
+        </div>
+        <p class="stat-caption">@RGB_Bitcoin al 1 dicembre, da 27.200 al 2 novembre · fermo a 29,4K dal 17 novembre · X Analytics somma invece +5.429 netti, vedi sezione X</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Visitatori del sito</p>
+        <div class="stat-value-row">
+          <span class="stat-value">4.275</span>
+          <span class="stat-trend down">▼ −9%/giorno</span>
+        </div>
+        <p class="stat-caption">143/giorno vs 156 a ottobre (5.461 in totale) · 1 – 30 novembre · Singapore resta primo Paese (1.038)</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Citazioni Copilot</p>
+        <div class="stat-value-row">
+          <span class="stat-value">95</span>
+          <span class="stat-trend flat">● −3%/giorno</span>
+        </div>
+        <p class="stat-caption">3,5/giorno vs 3,6 a ottobre (123 in totale) · 13 giorni con almeno una citazione · Bing Webmaster Tools</p>
+      </div>
+    </div>
+    <details class="callout warn">
+      <summary><span class="callout-title">Nota metodologica</span></summary>
+      <div class="detail-body">Il report copre <strong>4 settimane, 28 giorni (2 – 29 novembre)</strong>; ottobre ne copre 35 (28 settembre – 1 novembre). I totali non sono confrontabili direttamente: le variazioni sono calcolate <strong>sulla media giornaliera</strong>. Il 30 novembre (lunedì) apre la prima settimana di dicembre. <strong>Limiti degli export:</strong> l'andamento giornaliero di Search Console e X copre 2 – 29 novembre; le tabelle di Search Console per query, pagine e Paesi coprono invece 1 – 30 novembre, perché l'export non si può dividere per giorno. Bing arriva al 28 novembre (27 giorni). WP Statistics copre 1 – 30 novembre ("Last month"): il 1 novembre rientra anche nel report di ottobre. Il 26–28 novembre la posizione media giornaliera su Google sale oltre 16: è l'effetto di molte impression nuove in fondo ai risultati, non di un calo delle pagine principali (vedi Andamento). <strong>Follower X:</strong> fa fede il numero visibile sul profilo, come nei report precedenti. <strong>Reddit</strong> non è incluso.</div>
+    </details>
+    <details class="callout">
+      <summary><span class="callout-title">Bing — citazioni Copilot e ricerca organica</span></summary>
+      <div class="detail-body"><strong>95 citazioni in 27 giorni</strong> (123 in 34 giorni a ottobre), su 13 giorni con almeno una citazione. Il massimo è il <strong>19 novembre (21 citazioni su 2 pagine)</strong>, poi 10 il 20 e il 28 novembre. Nella seconda metà del mese le citazioni sono 66, contro 29 nella prima. Ricerca organica Bing: <strong>9 clic e 307 impression</strong> (11/giorno, 10 a ottobre), con picchi di 49 impression il 9 novembre e 51 il 28. Il file non indica quali pagine sono citate e i volumi restano troppo piccoli per costruirci conclusioni.</div>
+    </details>
+  </section>
+
+  <!-- ================= QUERY PERFORMANCE ================= -->
+  <section id="query-performance" style="--section-accent:var(--channel-search);">
+   <details class="section-toggle" open>
+    <summary class="section-summary">
+    <div class="section-head">
+      <h2><span class="dot-lg" style="background:var(--channel-search);"></span>Query performance</h2>
+      <p class="section-note">Posizione media e clic per query, novembre (1 – 30 nov) vs ottobre</p>
+    </div>
+    </summary>
+
+    <div class="chart-card" style="margin-bottom:16px;">
+      <p class="chart-title" style="margin-bottom:12px;">Posizione media per query — ottobre e novembre</p>
+      <table class="table-view visible">
+        <thead><tr><th>Query</th><th>Ottobre</th><th>Novembre</th><th>Variazione</th><th>Nota (novembre)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>rgb bitcoin</strong></td><td class="num">1,44</td><td class="num">1,39</td><td><span class="pill good">▲ migliorata</span></td><td><strong>16 clic su 49 impression (CTR 33%)</strong>: la query con più clic</td></tr>
+          <tr><td>rgb protocol</td><td class="num">1,22</td><td class="num">1,45</td><td><span class="pill warn">▼ peggiorata</span></td><td>13 clic su 69 impression (CTR 19%), contro 25 su 99 a ottobre</td></tr>
+          <tr><td>bitcoin rgb</td><td class="num">1,38</td><td class="num">1,26</td><td><span class="pill good">▲ migliorata</span></td><td>1 clic su 19 impression</td></tr>
+          <tr><td>rgb protocol bitcoin</td><td class="num">1,35</td><td class="num">1,64</td><td><span class="pill warn">▼ peggiorata</span></td><td>2 clic su 11 impression</td></tr>
+          <tr><td>rgb protocol association</td><td class="num">3,09</td><td class="num">4,00</td><td><span class="pill warn">▼ peggiorata</span></td><td>solo 2 impression (23 a ottobre)</td></tr>
+          <tr><td>rgb lightning</td><td class="num">4,41</td><td class="num">4,24</td><td><span class="pill good">▲ migliorata</span></td><td>85 impression, 0 clic (2 a ottobre)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details class="callout warn">
+      <summary><span class="callout-title">Query e pagine: che cosa cambia rispetto a ottobre</span></summary>
+      <div class="detail-body">
+        <ul style="margin:0; padding-left:18px;">
+          <li><strong>Meno clic, stesse impression:</strong> i clic al giorno scendono del 43% e il CTR passa da 4,29% a 2,36%, mentre le impression al giorno salgono del 3%. Le query brandizzate perdono volume: 81 impression contro 174.</li>
+          <li><strong>Dipendenza dal brand:</strong> la <strong>homepage fa 74 clic su 108 (69%)</strong>, contro il 61% di ottobre. Nessun articolo supera 1 clic.</li>
+          <li><strong>Query nuove:</strong> la prima query per impression è <strong>"darkhorse wallet extension" (118, posizione 6,6, 1 clic)</strong>, legata alla community call del 12 novembre. Poi "blocktempo" (55, posizione 9) per l'articolo su Taiwan, "rgb network" (31) e "bitcoin lightning network roadmap" (20, posizione 6,8).</li>
+          <li><strong>Nomi delle persone intervistate:</strong> "birkan kayadibi" (9 impression, posizione 1,2), "alekos filini" (9, posizione 2,8), "federico tenga" e "giacomo zucco": le interviste di Viareggio cominciano a comparire nella ricerca per nome.</li>
+          <li><strong>Pagine con impression e zero clic:</strong> Developer tools (177 impression, posizione 23), Get started (151, posizione 9,6), RGB Lightning roadmap (148, posizione 16), guida tecnica (129, posizione 14). La pagina Wallets fa 8 clic su 354 impression, seconda dopo la home.</li>
+          <li><strong>Paesi:</strong> gli Stati Uniti sono primi per clic (16), poi India (9) e Italia (8, erano 30 a ottobre con l'hackathon). La Cina passa da 15 a 3 clic. Da mobile la posizione media è 13,6, da computer 4,9.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="callout">
+      <summary><span class="callout-title">Funzionalità AI di Google: 40 impression al giorno, −13% su ottobre</span></summary>
+      <div class="detail-body"><strong>1.109 impression in 28 giorni</strong> (1.597 in 35 giorni a ottobre). Il massimo è il <strong>23 novembre (61)</strong>, giorno dell'articolo su v0.11.2-rc.2, poi il 24 novembre (57) e il 3 novembre (55). Sul mese intero (1 – 30 novembre) la homepage fa il 62% delle impression (731 su 1.174), seguita da <em>Wallets</em> (66), <em>Use cases</em> (55), <em>What is RGB Protocol</em> (40) e dal confronto con Taproot Assets (28). Per Paese: Stati Uniti 219, India 68, Regno Unito e Indonesia 65.</div>
+    </details>
+
+   </details>
+  </section>
+
+  <!-- ================= SETTIMANE (SEARCH + X) ================= -->
+  <section id="weekly-comparison" style="--section-accent:linear-gradient(180deg, var(--channel-search) 50%, var(--channel-x) 50%);">
+   <details class="section-toggle" open>
+    <summary class="section-summary">
+    <div class="section-head">
+      <h2><span class="dot-pair"><span style="background:var(--channel-search);"></span><span style="background:var(--channel-x);"></span></span>Le settimane di novembre</h2>
+      <p class="section-note">Quattro settimane, 2 – 29 nov; nelle tabelle la media a settimana di ottobre come riferimento</p>
+    </div>
+    </summary>
+    <details class="callout howto">
+      <summary>Come si legge / glossario</summary>
+      <div class="detail-body">
+        <p style="margin:0 0 8px;">I grafici mostrano l'andamento <strong>giorno per giorno</strong>. Per i totali settimana per settimana, guarda le <strong>tabelle</strong> sotto ogni grafico.</p>
+        <ul style="margin:0; padding-left:18px; columns:2; column-gap:24px;">
+          <li><strong>Impression</strong>: quante volte è comparso</li>
+          <li><strong>Click</strong>: visite reali dalla ricerca</li>
+          <li><strong>CTR</strong>: click ÷ impression</li>
+          <li><strong>Posizione media</strong>: 1 = primo risultato</li>
+          <li><strong>Engagement (X)</strong>: like + repost + risposte + click</li>
+          <li><strong>Eng. rate (X)</strong>: engagement ÷ impression</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="chart-grid-2">
+
+      <div class="chart-card">
+        <h3 class="channel-head" style="color:var(--accent-blue);"><span class="dot" style="background:var(--accent-blue);"></span>Search (Google)</h3>
+        <p class="chart-subtitle" style="margin:0 0 4px;font-weight:600;color:var(--text-secondary);">Click</p>
+        <svg class="chart-svg" id="chart-monthly-search-clicks"></svg>
+        <p class="chart-subtitle" style="margin:12px 0 4px;font-weight:600;color:var(--text-secondary);">Impression</p>
+        <svg class="chart-svg" id="chart-monthly-search-impressions"></svg>
+        <p class="chart-subtitle" style="margin:12px 0 4px;font-weight:600;color:var(--text-secondary);">Posizione media (più in alto = meglio)</p>
+        <svg class="chart-svg" id="chart-monthly-search-position"></svg>
+
+        <table class="table-view visible" style="margin-top:12px;">
+          <thead><tr><th>Sett.</th><th>Click</th><th>Impr.</th><th>CTR</th><th>Pos.</th></tr></thead>
+          <tbody id="weekly-search-table-body"></tbody>
+        </table>
+
+        <details class="callout warn">
+          <summary><span class="callout-title">Search: 3,7 clic al giorno contro 6,5, ripresa nell'ultima settimana</span></summary>
+          <div class="detail-body"><strong>104 clic su 4.398 impression</strong>, contro 229 su 5.335 in 35 giorni. Le prime tre settimane restano tra 20 e 28 clic; l'ultima (23 – 29 novembre) sale a <strong>35 clic e 1.836 impression</strong>, il doppio della settimana prima. Il giorno con più clic è l'<strong>11 novembre (8)</strong>, dopo l'articolo su Birkan Kayadibi; il 23 e il 24 novembre ne fanno 7. Dal 26 al 28 novembre le impression salgono a 289–367 al giorno, ma la posizione media passa da circa 5 a 17–23: Google mostra il sito per molte ricerche nuove, in posizioni basse e quindi con pochi clic. L'export non permette di attribuire queste impression a pagine precise; tra le pagine con posizione media oltre 15 ci sono Developer tools (posizione 23), la community call con Utexo (25) e RGB Lightning roadmap (16).</div>
+        </details>
+        <details class="callout">
+          <summary><span class="callout-title">Eventi principali ed effetto su Search</span></summary>
+          <div class="detail-body">
+            <table class="table-view visible" style="margin-bottom:8px;">
+              <thead><tr><th>Data</th><th>Evento</th><th>Clic giorno</th><th>Impr. giorno</th></tr></thead>
+              <tbody>
+                <tr><td>4 nov</td><td>Clip di Paolo Ardoino dal podcast di Stephan Livera su X</td><td class="num">3</td><td class="num">183</td></tr>
+                <tr><td>6 nov</td><td>Annuncio della call con DarkHorse; video da Lightning2049</td><td class="num">3</td><td class="num">139</td></tr>
+                <tr><td>10–11 nov</td><td>Intervista a Birkan Kayadibi (Viareggio 2026)</td><td class="num">6 e 8</td><td class="num">138 e 122</td></tr>
+                <tr><td>12 nov</td><td>Community call con DarkHorse</td><td class="num">2</td><td class="num">135</td></tr>
+                <tr><td>13 nov</td><td>Articolo SEO sulla tokenizzazione degli asset reali (RWA)</td><td class="num">4</td><td class="num">122</td></tr>
+                <tr><td>20 nov</td><td>Articolo su Viktor Ihnatiuk allo Stephan Livera Podcast</td><td class="num">3</td><td class="num">109</td></tr>
+                <tr><td>23 nov</td><td>Articolo su RGB Protocol v0.11.2-rc.2</td><td class="num">7</td><td class="num">166</td></tr>
+                <tr><td>24–25 nov</td><td>Keynote di Giacomo Zucco; intervista a Michael Chobanian; SatSea nella pagina Projects</td><td class="num">7 e 6</td><td class="num">224 e 204</td></tr>
+                <tr><td>26 nov</td><td>Community call con Bitmask</td><td class="num">5</td><td class="num">367</td></tr>
+              </tbody>
+            </table>
+            Come a ottobre, gli eventi portano più impression che clic. I giorni con più clic seguono la pubblicazione di articoli (Birkan, v0.11.2-rc.2, keynote).</div>
+        </details>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="channel-head" style="color:var(--logo-green);"><span class="dot" style="background:var(--logo-green);"></span>X (@RGB_Bitcoin)</h3>
+        <p class="chart-subtitle" style="margin:0 0 4px;font-weight:600;color:var(--text-secondary);">Impression</p>
+        <svg class="chart-svg" id="chart-monthly-social-impressions"></svg>
+        <p class="chart-subtitle" style="margin:12px 0 4px;font-weight:600;color:var(--text-secondary);">Engagement</p>
+        <svg class="chart-svg" id="chart-monthly-social-engagement"></svg>
+
+        <table class="table-view visible" style="margin-top:12px;">
+          <thead><tr><th>Sett.</th><th>Impr.</th><th>Eng.</th><th>Rate</th><th>Follower</th></tr></thead>
+          <tbody id="weekly-x-table-body"></tbody>
+        </table>
+
+        <details class="callout warn">
+          <summary><span class="callout-title">Follower: da 27.200 a 29.400, fermi dal 17 novembre</span></summary>
+          <div class="detail-body">Il numero sul profilo passa da <strong>27.200 (2 novembre) a 29.400 (17 novembre)</strong>, arriva a circa 29.600 il 26 novembre (snapshot della call con Bitmask) e torna a <strong>29.400 il 1 dicembre</strong>. Tutta la crescita del mese è quindi nella prima metà, quando X Analytics registra ancora molti nuovi follower al giorno (1.031 il 4 novembre, 542 il 5). Per settimana X Analytics somma +2.787, +1.279, +559 e +804 netti, in tutto <strong>+5.429</strong>: circa 3.200 in più del profilo. Come a ottobre, per i follower fa fede il numero sul profilo. Gli unfollow restano stabili, circa 26 al giorno.</div>
+        </details>
+        <details class="callout">
+          <summary><span class="callout-title">Impression stabili (−3% al giorno), engagement −13%</span></summary>
+          <div class="detail-body">
+            <table class="table-view visible" style="margin-bottom:8px;">
+              <thead><tr><th>Misura</th><th>Ottobre</th><th>Novembre</th><th>Variazione</th></tr></thead>
+              <tbody>
+                <tr><td>Impression al giorno</td><td class="num">5.767</td><td class="num">5.596</td><td>−3%</td></tr>
+                <tr><td>Engagement al giorno</td><td class="num">122</td><td class="num">106</td><td>−13%</td></tr>
+                <tr><td>Engagement rate dell'account</td><td class="num">2,12%</td><td class="num">1,89%</td><td>in calo</td></tr>
+                <tr><td>Visite al profilo al giorno</td><td class="num">15,5</td><td class="num">19,1</td><td>+23%</td></tr>
+                <tr><td>Post pubblicati</td><td class="num">55</td><td class="num">46</td><td>+5% al giorno</td></tr>
+                <tr><td>Impression mediane per post</td><td class="num">1.940</td><td class="num">1.336</td><td>−31%</td></tr>
+                <tr><td>Click sui link al giorno</td><td class="num">9,7</td><td class="num">8,6</td><td>−11%</td></tr>
+              </tbody>
+            </table>
+            <ul style="margin:0; padding-left:18px;">
+              <li><strong>Settimane:</strong> la più forte è la prima (54.747 impression), con la clip di Paolo Ardoino e l'annuncio della call con DarkHorse. La terza (16 – 22 novembre) scende a 27.384; l'ultima risale a 33.909 con l'engagement rate più alto del mese (2,24%).</li>
+              <li><strong>Fine settimana:</strong> sabato e domenica restano i giorni più deboli (877 impression il 29 novembre, 1.230 il 28, 1.444 il 22).</li>
+              <li><strong>Video:</strong> 9.454 visualizzazioni di video nel mese.</li>
+            </ul>
+          </div>
+        </details>
+        <details class="callout">
+          <summary><span class="callout-title">Top 5 post del periodo</span></summary>
+          <div class="detail-body">
+            <table class="table-view visible" style="margin-bottom:8px;">
+              <thead><tr><th>Data</th><th>Impr.</th><th>Contenuto</th></tr></thead>
+              <tbody>
+                <tr><td>4 nov</td><td class="num">22.650</td><td>Paolo Ardoino allo Stephan Livera Podcast su RGB e tokenizzazione (368 eng.; 117 visite al profilo)</td></tr>
+                <tr><td>2 nov</td><td class="num">15.541</td><td>L'hackathon di Torino, con i ringraziamenti ai partner (402 eng.)</td></tr>
+                <tr><td>6 nov</td><td class="num">13.452</td><td>Annuncio della community call con DarkHorse (<strong>513 eng.</strong>, il massimo; 146 visite al profilo)</td></tr>
+                <tr><td>12 nov</td><td class="num">7.679</td><td>Diretta della community call con DarkHorse (275 eng.; <strong>63 click sul link</strong>)</td></tr>
+                <tr><td>3 nov</td><td class="num">6.936</td><td>RGB Bytes: l'invoice e la prima mossa del destinatario (245 eng.)</td></tr>
+              </tbody>
+            </table>
+            Nella seconda metà del mese i post più forti sono l'annuncio di v0.11.2-rc.2 del 23 novembre (6.503 impression, 240 eng.) e l'intervista a Michael Chobanian del 25 (3.568 impression, <strong>259 eng.</strong>, engagement rate 7,3%). Il keynote di Giacomo Zucco porta 28 click sul link, la diretta con Bitmask 19.
+          </div>
+        </details>
+      </div>
+
+    </div>
+   </details>
+  </section>
+
+  <!-- ================= DRILL-DOWN GIORNALIERO PER SETTIMANA ================= -->
+  <section id="daily-drilldown" style="--section-accent:linear-gradient(180deg, var(--channel-search) 50%, var(--channel-x) 50%);">
+   <details class="section-toggle">
+    <summary class="section-summary">
+    <div class="section-head">
+      <h2><span class="dot-pair"><span style="background:var(--channel-search);"></span><span style="background:var(--channel-x);"></span></span>Dettaglio giornaliero di una settimana</h2>
+      <p class="section-note">Scegli una settimana — aggiorna entrambi i grafici</p>
+    </div>
+    </summary>
+    <div class="period-selector" id="periodSelector">
+      <span class="label">Settimana:</span>
+      <!-- pulsanti generati da periodLabels (script) -->
+      <span class="period-current">Attiva: <strong id="periodLabel"></strong></span>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <div>
+            <p class="chart-title" style="color:var(--accent-blue);">Search — click</p>
+          </div>
+          <button class="table-toggle" data-toggle-table="daily-table">Tabella</button>
+        </div>
+        <svg class="chart-svg" id="chart-daily-clicks"></svg>
+        <table class="table-view" id="daily-table">
+          <thead><tr><th>Giorno</th><th>Click</th><th>Impr.</th><th>CTR</th><th>Pos.</th></tr></thead>
+          <tbody id="daily-table-body"></tbody>
+        </table>
+        <details class="callout" style="margin-top:12px;">
+          <summary><span class="callout-title">Riepilogo settimana</span></summary>
+          <div class="detail-body" id="narrative-callout"></div>
+        </details>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-head">
+          <div>
+            <p class="chart-title" style="color:var(--logo-green);">X — impression</p>
+          </div>
+          <button class="table-toggle" data-toggle-table="social-table">Tabella</button>
+        </div>
+        <svg class="chart-svg" id="chart-daily-social"></svg>
+        <table class="table-view" id="social-table">
+          <thead><tr><th>Data</th><th>Impr.</th><th>Eng.</th><th>+F</th><th>−F</th></tr></thead>
+          <tbody id="social-table-body"></tbody>
+        </table>
+        <details class="callout" style="margin-top:12px;">
+          <summary><span class="callout-title">Riepilogo settimana</span></summary>
+          <div class="detail-body" id="narrative-callout-social"></div>
+        </details>
+      </div>
+    </div>
+   </details>
+  </section>
+
+  <!-- ================= SITO — PANORAMICA (WP STATISTICS) ================= -->
+  <section id="site-macro" style="--section-accent:var(--channel-site);">
+   <details class="section-toggle" open>
+    <summary class="section-summary">
+    <div class="section-head">
+      <h2><span class="dot-lg" style="background:var(--channel-site);"></span>Sito — panoramica del periodo</h2>
+      <p class="section-note">WP Statistics · 1 – 30 nov (30 giorni) vs 28 set – 1 nov (35 giorni), variazioni sulla media giornaliera</p>
+    </div>
+    </summary>
+
+    <div class="chart-card" style="margin-bottom:16px;">
+      <p class="chart-title">Andamento visite nel periodo (1 – 30 nov)</p>
+      <p class="chart-subtitle" style="margin:0 0 4px;font-weight:600;color:var(--text-secondary);">Views</p>
+      <p class="section-note" style="margin:0 0 4px;">Pagine visualizzate in totale, anche più volte dallo stesso visitatore</p>
+      <svg class="chart-svg" id="chart-site-views"></svg>
+      <p class="chart-subtitle" style="margin:12px 0 4px;font-weight:600;color:var(--text-secondary);">Visitatori</p>
+      <p class="section-note" style="margin:0 0 4px;">Persone uniche, indipendentemente da quante pagine hanno visto</p>
+      <svg class="chart-svg" id="chart-site-visitors"></svg>
+      <p class="section-note" style="margin-top:10px;">⚠️ <strong>Stima approssimativa:</strong> il piano gratuito di WP Statistics non offre un export giornaliero. I totali del mese sono esatti (4.275 visitatori e 5.505 views), come il 30 novembre (208 e 254, dalla riga "Yesterday" dell'export del 1 dicembre). Dal 2 al 15 novembre la serie è quella del report bisettimanale, con i totali esatti delle due settimane; dal 16 al 29 è letta dal grafico della pagina Visitor Insights e riportata ai totali; il 1 novembre è ripreso dal report di ottobre.</p>
+    </div>
+
+    <div class="scorecard-grid" style="margin-bottom:16px;">
+      <div class="stat-tile">
+        <p class="stat-label">Visitatori</p>
+        <div class="stat-value-row">
+          <span class="stat-value">4.275</span>
+          <span class="stat-trend down">▼ −9%/giorno</span>
+        </div>
+        <p class="stat-caption">143/giorno vs 156 a ottobre (5.461 in 35 giorni)</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Views</p>
+        <div class="stat-value-row">
+          <span class="stat-value">5.505</span>
+          <span class="stat-trend down">▼ −15%/giorno</span>
+        </div>
+        <p class="stat-caption">184/giorno vs 215 a ottobre (7.534 in 35 giorni) · bounce rate 87,1% (81,9%)</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Visitatori da referral</p>
+        <div class="stat-value-row">
+          <span class="stat-value">1.032</span>
+          <span class="stat-trend down">▼ −13%/giorno</span>
+        </div>
+        <p class="stat-caption">34/giorno vs 40 a ottobre (1.393) · di cui 184 da aocr.org · motori di ricerca 430 (Google 391) · X 322</p>
+      </div>
+    </div>
+
+    <details class="callout good">
+      <summary><span class="callout-title">Il sito cala del 9% al giorno, ma l'ultima settimana è la migliore del mese</span></summary>
+      <div class="detail-body">
+        <ul style="margin:0; padding-left:18px;">
+          <li><strong>Settimane:</strong> 1.133 visitatori e 1.418 views dal 2 all'8 novembre, 794 e 1.009 dal 9 al 15, circa 819 e 992 dal 16 al 22, <strong>circa 1.197 e 1.668 dal 23 al 29</strong> (+51% di visitatori sulla settimana prima). Le ultime due sono stime dal grafico.</li>
+          <li><strong>Picchi (stima dal grafico):</strong> circa <strong>396 views il 26 novembre</strong>, giorno della call con Bitmask, con circa 1,9 pagine per visitatore; circa 277 il 24 (keynote di Giacomo Zucco) e 268 il 25 (intervista a Michael Chobanian, SatSea nella pagina Projects). Il 30 novembre, con la ripubblicazione dell'articolo su Viktor Ihnatiuk, fa 208 visitatori.</li>
+          <li><strong>Fonti:</strong> google.com scende da 578 a 388 referral (−22% al giorno), t.co da 501 a 321 (−25%). I motori di ricerca portano 430 visitatori contro 696 (−28% al giorno). aocr.org resta terzo con 184 referral, tutti nella prima settimana.</li>
+          <li><strong>Contenuti:</strong> <strong>22 contenuti pubblicati</strong> (16 a ottobre), con 1.499 visitatori e 1.634 views (−20% di views al giorno). Il più letto è la guida <em>What is RGB Protocol on Bitcoin</em> (104 views), poi l'articolo su v0.11.2-rc.2 (72), l'articolo RWA (64), l'articolo su Viktor Ihnatiuk allo Stephan Livera Podcast (46) e l'intervista ad Alekos Filini (37).</li>
+          <li><strong>Categorie:</strong> Videos 556 views (7 contenuti), Articles 525 (5), Education 461 (2), Updates 268 (1), 视频 145 (7). Education fa 230 views per contenuto, la media più alta. A ottobre era prima Updates (892).</li>
+        </ul></div>
+    </details>
+
+    <details class="callout warn">
+      <summary><span class="callout-title">Da verificare: il peso di Singapore e il referrer aocr.org</span></summary>
+      <div class="detail-body">
+        <ul style="margin:0; padding-left:18px;">
+          <li><strong>Singapore</strong> resta primo Paese con <strong>1.038 visitatori (24,3%)</strong> e 1,09 views a testa; 521 sono sui contenuti. A ottobre erano 1.445: −16% al giorno. Come nei mesi precedenti, una parte può essere traffico automatico. Tra i visitatori arrivati da un referrer il primo Paese sono gli Stati Uniti (408, 39,5%), poi Hong Kong (59), Indonesia (50) e Giappone (43).</li>
+          <li><strong>aocr.org</strong> (American Osteopathic College of Radiology): 184 referral, tutti nella prima settimana e poi nessuno. Senza aocr.org i visitatori da referral sono circa 848 (28 al giorno).</li>
+        </ul></div>
+    </details>
+
+    <details class="callout">
+      <summary><span class="callout-title">Google: 391 visitatori su WP Statistics, 108 clic su Search Console</span></summary>
+      <div class="detail-body">I due strumenti misurano cose diverse e non vanno sommati né confrontati direttamente: per l'andamento della ricerca fa fede Search Console, per le visite al sito WP Statistics. Entrambi i valori si riferiscono a 1 – 30 novembre.</div>
+    </details>
+
+    <div class="macro-grid" style="margin-top:16px;">
+      <div class="macro-card">
+        <h3>Pagine più visitate (views)</h3>
+        <ul class="macro-list">
+          <li><span>Home</span><span>1.077 <span class="delta down">▼ −25%/gg</span></span></li>
+          <li><span>Projects</span><span>373 <span class="delta down">▼ −12%/gg</span></span></li>
+          <li><span>Blog &amp; Media</span><span>190 <span class="delta down">▼ −5%/gg</span></span></li>
+          <li><span>RGB Team</span><span>187 <span class="delta up">● nuovo in top 5</span></span></li>
+          <li><span>项目 (Projects ZH)</span><span>133 <span class="delta up">● nuovo in top 5</span></span></li>
+        </ul>
+      </div>
+      <div class="macro-card">
+        <h3>Top Paesi</h3>
+        <ul class="macro-list">
+          <li><span>Singapore</span><span>1.038 <span class="delta down">▼ −16%/gg</span></span></li>
+          <li><span>Stati Uniti</span><span>759 <span class="delta down">▼ −4%/gg</span></span></li>
+          <li><span>Hong Kong</span><span>651 <span class="delta ">= stabile</span></span></li>
+          <li><span>Cina</span><span>588 <span class="delta down">▼ −8%/gg</span></span></li>
+          <li><span>India</span><span>101 <span class="delta up">● nuovo in top 5</span></span></li>
+        </ul>
+        <p class="section-note" style="margin-top:8px;">Italia: 51 visitatori (273 a ottobre, mese dell'hackathon di Torino).</p>
+      </div>
+      <div class="macro-card">
+        <h3>Top Referrer</h3>
+        <ul class="macro-list">
+          <li><span>google.com</span><span>388 <span class="delta down">▼ −22%/gg</span></span></li>
+          <li><span>t.co (X)</span><span>321 <span class="delta down">▼ −25%/gg</span></span></li>
+          <li><span>aocr.org</span><span>184 <span class="delta up">▲ ×3,8/gg</span></span></li>
+          <li><span>search.brave.com</span><span>14 <span class="delta up">● nuovo in top 5</span></span></li>
+          <li><span>rgbprotocol.org</span><span>13 <span class="delta down">▼ −57%/gg</span></span></li>
+        </ul>
+      </div>
+      <div class="macro-card">
+        <h3>Dispositivi</h3>
+        <ul class="macro-list">
+          <li><span>Desktop</span><span>3,6K (85,1%)</span></li>
+          <li><span>Smartphone</span><span>616 (14,5%)</span></li>
+          <li><span>Tablet + altro</span><span>17 (0,4%)</span></li>
+        </ul>
+        <p class="section-note" style="margin-top:8px;">Ottobre: 80,7%, 19%, 0,3%.</p>
+      </div>
+    </div>
+    <p class="section-note" style="margin-top:10px;">Fonte: WP Statistics, export del 1 dicembre (Overview, Visitor Insights, Geographic, Referrals, Page/Content/Category Analytics), periodo "Last month" 1 – 30 novembre. Variazioni sulla media giornaliera rispetto a 28 settembre – 1 novembre. Contenuti pubblicati nel periodo: 22.</p>
+   </details>
+  </section>
+
+  <!-- ================= COMMUNITY CALL ================= -->
+  <section id="community-calls" style="--section-accent:var(--channel-community);">
+   <details class="section-toggle" open>
+    <summary class="section-summary">
+    <div class="section-head">
+      <h2><span class="dot-lg" style="background:var(--channel-community);"></span>Community Call — crescita follower</h2>
+      <p class="section-note">Snapshot follower (X + Telegram) rilevato a ogni community call, EN e ZH in ordine cronologico — stesso account X (@RGB_Bitcoin) e stesso gruppo Telegram EN condivisi da entrambe le serie</p>
+    </div>
+    </summary>
+
+    <div class="chart-grid-2" style="margin-bottom:16px;">
+      <div class="chart-card" style="overflow-x:auto;">
+        <p class="chart-title">Call in inglese</p>
+        <table class="table-view visible">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Call</th>
+              <th>Views</th>
+              <th>X</th>
+              <th>TG EN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="opacity:.7;"><td>2 nov*</td><td>Snapshot del report di ottobre</td><td>—</td><td>27.200</td><td>2.186</td></tr>
+            <tr><td>12 nov</td><td>Presenting DarkHorse Launchpad and Wallet (Alex, DarkHorse)</td><td>X:490 / TG:1</td><td>—</td><td>—</td></tr>
+            <tr style="opacity:.7;"><td>17 nov*</td><td>Snapshot del report 2–15 novembre</td><td>—</td><td>29.400 <span class="delta up">▲+2.200</span></td><td>2.201 <span class="delta up">▲+15</span></td></tr>
+            <tr><td>26 nov</td><td>Presenting Bitmask Wallet and UDAs (Bitmask) · Restream X + Telegram</td><td>X:520 / TG:1</td><td>~29.600 <span class="delta up">▲+200</span></td><td>2.197 <span class="delta down">▼−4</span></td></tr>
+            <tr style="opacity:.7;"><td>1 dic*</td><td>Snapshot di fine periodo</td><td>—</td><td>29.400 <span class="delta down">▼−200</span></td><td>2.198 <span class="delta up">▲+1</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="chart-card" style="overflow-x:auto;">
+        <p class="chart-title">Call in cinese (X Space)</p>
+        <table class="table-view visible">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Call</th>
+              <th>Views</th>
+              <th>X</th>
+              <th>TG EN</th>
+              <th>TG ZH</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="opacity:.7;"><td>2 nov*</td><td>Snapshot del report di ottobre</td><td>—</td><td>27.200</td><td>2.186</td><td>163</td></tr>
+            <tr style="opacity:.7;"><td>17 nov*</td><td>Snapshot del report 2–15 novembre</td><td>—</td><td>29.400 <span class="delta up">▲+2.200</span></td><td>2.201 <span class="delta up">▲+15</span></td><td>167 <span class="delta up">▲+4 (+2,5%)</span></td></tr>
+            <tr style="opacity:.7;"><td>1 dic*</td><td>Snapshot di fine periodo (prossima call ZH: 3 dicembre, rgb-lib e RGB Lightning Node)</td><td>—</td><td>29.400 <span class="delta">= 0</span></td><td>2.198 <span class="delta down">▼−3</span></td><td>174 <span class="delta up">▲+7 (+4,2%)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="section-note" style="margin-bottom:16px;">Delta calcolato rispetto alla riga precedente nella stessa tabella. *Snapshot forniti da MariJ. X = numero visibile sul profilo (arrotondato alle centinaia); ~29.600 è lo snapshot registrato alla call del 26 novembre. Views della call: visualizzazioni a fine diretta.</p>
+
+    <details class="callout good">
+      <summary><span class="callout-title">Due call in inglese nel mese, con più visualizzazioni; Telegram ZH +11 senza call cinesi</span></summary>
+      <div class="detail-body">
+        <ul style="margin:0; padding-left:18px;">
+          <li><strong>Call:</strong> "Presenting DarkHorse Launchpad and Wallet" il 12 novembre (<strong>490 visualizzazioni su X</strong>) e "Presenting Bitmask Wallet and UDAs" il 26 novembre (<strong>520 visualizzazioni su X</strong>, il valore più alto finora; 1 su Telegram), entrambe in diretta su X e Telegram. A ottobre la call con RGBMap ne aveva fatte 276.</li>
+          <li><strong>Telegram EN:</strong> 2.198 membri, +12 dal 2 novembre (2.186). Dal 17 novembre il gruppo è fermo intorno a 2.200.</li>
+          <li><strong>Telegram ZH:</strong> 174 membri, +11 dal 2 novembre (163), di cui +7 dopo il 17 novembre, quando sono usciti la locandina e l'annuncio della call cinese del 3 dicembre (27 novembre). Nessuna call cinese a novembre.</li>
+          <li><strong>X e Telegram:</strong> a fronte di circa 2.200 follower in più su X, Telegram EN cresce di 12 membri: come a ottobre, i nuovi follower non entrano nella community.</li>
+        </ul></div>
+    </details>
+
+    <p class="section-note" style="margin-top:10px;">Fonte: log delle attività e X Analytics; snapshot X e Telegram del 17 novembre, del 26 novembre e del 1 dicembre e visualizzazioni delle call forniti da MariJ.</p>
+   </details>
+  </section>
+
+  <footer>
+    Report generato per RGB Protocol Association — performance novembre 2026 (2 – 29 novembre)
+  </footer>
+
+</div>
+
+<div class="wrap tab-panel" id="panel-association" hidden>
+
+  <nav class="toc">
+    <span class="toc-label">In questa pagina</span>
+    <a href="#assoc-scorecard"><span class="dot-lg" style="background:var(--logo-blue);"></span>Il mese in breve</a>
+    <a href="#assoc-search"><span class="dot-lg" style="background:var(--channel-search);"></span>Search</a>
+    <a href="#assoc-x"><span class="dot-lg" style="background:var(--channel-x);"></span>X</a>
+    <a href="#assoc-site"><span class="dot-lg" style="background:var(--channel-site);"></span>Sito</a>
+    <a href="#assoc-events"><span class="dot-lg" style="background:var(--channel-community);"></span>Comunicati ed eventi</a>
+  </nav>
+
+  <!-- ================= ASSOCIATION — SCORECARD ================= -->
+  <section id="assoc-scorecard" style="--section-accent:var(--logo-blue);">
+    <div class="section-head">
+      <h2>Il mese in breve — Association</h2>
+      <p class="section-note">rgbprotocol.org + @RGBAssociation · 2 – 29 nov (28 giorni) vs ottobre (28 set – 1 nov, 35 giorni) · confronto sulla media giornaliera</p>
+    </div>
+    <div class="scorecard-grid">
+      <div class="stat-tile">
+        <p class="stat-label">Visitatori sito</p>
+        <div class="stat-value-row">
+          <span class="stat-value">624</span>
+          <span class="stat-trend down">▼ −70%/giorno</span>
+        </div>
+        <p class="stat-caption">21/giorno vs 70 a ottobre (2.442) · 1 – 30 novembre · −42% rispetto ai 36/giorno di ottobre dopo la prima settimana</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Click Search</p>
+        <div class="stat-value-row">
+          <span class="stat-value">38</span>
+          <span class="stat-trend down">▼ −51%/giorno</span>
+        </div>
+        <p class="stat-caption">1,4/giorno vs 2,7 a ottobre (96) · 1.257 impression (−24%/giorno) · CTR 3,02% vs 4,62%</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Impression X</p>
+        <div class="stat-value-row">
+          <span class="stat-value">20.615</span>
+          <span class="stat-trend down">▼ −78%/giorno</span>
+        </div>
+        <p class="stat-caption">736/giorno vs 3.272 a ottobre · engagement rate 2,92%, stabile (2,91%) · 12 post contro 60</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Follower X</p>
+        <div class="stat-value-row">
+          <span class="stat-value">+59</span>
+          <span class="stat-trend down">▼ da +374</span>
+        </div>
+        <p class="stat-caption">@RGBAssociation (108 nuovi − 49 unfollow), dato di X Analytics</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Citazioni Copilot</p>
+        <div class="stat-value-row">
+          <span class="stat-value">39</span>
+          <span class="stat-trend up">▲ ×2,6/giorno</span>
+        </div>
+        <p class="stat-caption">2 – 28 novembre, su 6 giorni (19 in 4 giorni a ottobre) · 12 il 19 e 12 il 27 novembre</p>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin:16px 0;">
+      <p class="chart-title" style="margin-bottom:12px;">I due canali a confronto — novembre</p>
+      <table class="table-view visible">
+        <thead><tr><th>Metrica</th><th>RGB Hub · rgb.info + @RGB_Bitcoin</th><th>Association · rgbprotocol.org + @RGBAssociation</th></tr></thead>
+        <tbody>
+          <tr><td>Visitatori sito*</td><td class="num">4.275</td><td class="num">624</td></tr>
+          <tr><td>Views sito*</td><td class="num">5.505</td><td class="num">777</td></tr>
+          <tr><td>Bounce rate*</td><td class="num">87,1%</td><td class="num">86,4%</td></tr>
+          <tr><td>Primo referrer*</td><td>google.com (388)</td><td>t.co (84)</td></tr>
+          <tr><td>Primo Paese*</td><td>Singapore (1.038)</td><td>Singapore (114)</td></tr>
+          <tr><td>Dispositivo prevalente*</td><td>Desktop (85,1%)</td><td>Desktop (69,5%)</td></tr>
+          <tr><td>Clic Google</td><td class="num">104</td><td class="num">38</td></tr>
+          <tr><td>Impression Google</td><td class="num">4.398</td><td class="num">1.257</td></tr>
+          <tr><td>Impression X</td><td class="num">156.686</td><td class="num">20.615</td></tr>
+          <tr><td>Engagement rate X</td><td class="num">1,89%</td><td class="num">2,92%</td></tr>
+          <tr><td>Citazioni Copilot**</td><td class="num">95</td><td class="num">39</td></tr>
+        </tbody>
+      </table>
+      <p class="section-note" style="margin-top:8px;">*WP Statistics, 1 – 30 novembre. **Bing, 2 – 28 novembre. Le altre righe: 2 – 29 novembre.</p>
+    </div>
+
+    <details class="callout warn">
+      <summary><span class="callout-title">Nota metodologica</span></summary>
+      <div class="detail-body">Stesse regole della tab RGB Hub: <strong>2 – 29 novembre</strong> (28 giorni) per l'andamento di Search Console e X, 1 – 30 novembre per le tabelle di Search Console (query, pagine, Paesi) e per WP Statistics, 2 – 28 novembre per Bing. Le variazioni sono sulla media giornaliera rispetto a ottobre. <strong>Il confronto con ottobre va letto con cautela:</strong> a ottobre l'Association aveva l'hackathon di Torino e lo Stablecoin Summit, con 60 post su X e il 58% delle visite al sito nella prima settimana (pagina dell'hackathon e Instagram). Per il sito si indica anche il confronto con ottobre senza la prima settimana (36 visitatori al giorno). <strong>Follower X:</strong> dato di X Analytics, il numero sul profilo non è stato rilevato.</div>
+    </details>
+  </section>
+
+  <!-- ================= ASSOCIATION — SEARCH ================= -->
+  <section id="assoc-search" style="--section-accent:var(--channel-search);">
+   <details class="section-toggle" open>
+    <summary class="section-summary">
+    <div class="section-head">
+      <h2><span class="dot-lg" style="background:var(--channel-search);"></span>Search — Google e Bing</h2>
+      <p class="section-note">Search Console 2 – 29 nov (tabelle 1 – 30 nov) · Bing Webmaster Tools 2 – 28 nov</p>
+    </div>
+    </summary>
+
+    <details class="callout warn">
+      <summary><span class="callout-title">Google: 38 clic, quasi metà dalla home; finito l'effetto hackathon e Summit</span></summary>
+      <div class="detail-body">
+        <ul style="margin:0; padding-left:18px;">
+          <li><strong>Totali:</strong> <strong>38 clic su 1.257 impression</strong>, CTR 3,02%, posizione media 11,7 (6,6 a ottobre). Per settimana: 5, 15, 7 e 11 clic. Il giorno con più clic è il <strong>12 novembre (5)</strong>. Come per rgb.info, a fine mese le impression salgono (113 il 26 novembre) con posizioni basse (22,5): l'ultima settimana fa 536 impression, il doppio delle altre.</li>
+          <li><strong>Pagine (1 – 30 nov):</strong> home 20 clic su 572 impression, Bug Bounty 9, annuncio di USDT su RGB 3 (144 impression), v0.11.1 su mainnet 2, vincitori dell'hackathon 2. A ottobre l'annuncio dell'hackathon faceva 34 clic. Il roundup di ottobre ha 80 impression e nessun clic.</li>
+          <li><strong>Query:</strong> "rgb protocol" fa 4 clic su 67 impression (posizione 4,2), "rgb bitcoin" 2 su 49 (posizione 7). <strong>"rgb protocol association" scende da 23 a 2 impression</strong> (11 clic a ottobre, 1 a novembre): lo stesso calo c'è su rgb.info. Compaiono "rgb community" (21 impression), "rgb organization" (7, posizione 1,4) e "birkan kayadibi" (5).</li>
+          <li><strong>Paesi:</strong> Italia 7 clic, Svizzera 4, India e Bangladesh 3. Gli Stati Uniti fanno 468 impression e 1 clic (CTR 0,2%).</li>
+          <li><strong>Funzionalità AI di Google:</strong> 220 impression (8 al giorno, 12 a ottobre). La home ne fa 121, l'annuncio di USDT su RGB 43.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="callout good">
+      <summary><span class="callout-title">Bing — citazioni Copilot in crescita, ricerca organica ferma</span></summary>
+      <div class="detail-body"><strong>39 citazioni Copilot su 6 giorni</strong> (19 in 4 giorni a ottobre): 4 l'8 novembre, 4 l'11, <strong>12 il 19</strong>, 3 il 20, <strong>12 il 27</strong> e 4 il 28. Il 19 novembre è anche il giorno con più citazioni per rgb.info (21). Ricerca organica Bing: <strong>2 clic e 82 impression</strong> (3 e 90 a ottobre). Il file non indica quali pagine sono citate.</div>
+    </details>
+   </details>
+  </section>
+
+  <!-- ================= ASSOCIATION — X ================= -->
+  <section id="assoc-x" style="--section-accent:var(--channel-x);">
+   <details class="section-toggle" open>
+    <summary class="section-summary">
+    <div class="section-head">
+      <h2><span class="dot-lg" style="background:var(--channel-x);"></span>X — @RGBAssociation</h2>
+      <p class="section-note">X Analytics · 2 – 29 nov (28 giorni) vs 28 set – 1 nov (35 giorni)</p>
+    </div>
+    </summary>
+
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <p class="chart-subtitle" style="margin:0 0 4px;font-weight:600;color:var(--text-secondary);">Impression</p>
+        <svg class="chart-svg" id="chart-assoc-x-impressions"></svg>
+        <p class="chart-subtitle" style="margin:12px 0 4px;font-weight:600;color:var(--text-secondary);">Engagement</p>
+        <svg class="chart-svg" id="chart-assoc-x-engagement"></svg>
+        <table class="table-view visible" style="margin-top:12px;">
+          <thead><tr><th>Sett.</th><th>Impr.</th><th>Eng.</th><th>+F</th><th>−F</th></tr></thead>
+          <tbody id="assoc-x-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="chart-card">
+        <details class="callout warn">
+          <summary><span class="callout-title">Un mese con pochi post: impression −78% al giorno, engagement rate stabile</span></summary>
+          <div class="detail-body">
+            <table class="table-view visible" style="margin-bottom:8px;">
+              <thead><tr><th>Misura</th><th>Ottobre</th><th>Novembre</th><th>Variazione</th></tr></thead>
+              <tbody>
+                <tr><td>Impression al giorno</td><td class="num">3.272</td><td class="num">736</td><td>−78%</td></tr>
+                <tr><td>Engagement al giorno</td><td class="num">95</td><td class="num">21,5</td><td>−77%</td></tr>
+                <tr><td>Engagement rate</td><td class="num">2,91%</td><td class="num">2,92%</td><td>stabile</td></tr>
+                <tr><td>Post pubblicati (più risposte)</td><td class="num">60 (+3)</td><td class="num">12 (+2)</td><td>−75% al giorno</td></tr>
+                <tr><td>Impression mediane per post</td><td class="num">849</td><td class="num">602</td><td>−29%</td></tr>
+                <tr><td>Click sui link</td><td class="num">116</td><td class="num">41</td><td>−56% al giorno</td></tr>
+                <tr><td>Follower netti</td><td class="num">+374</td><td class="num">+59</td><td>—</td></tr>
+              </tbody>
+            </table>
+            La caduta delle impression segue quella dei post: con 12 post in 28 giorni, l'account resta sotto le 300 impression nei giorni senza pubblicazioni. Le settimane con più impression sono la prima (7.316) e l'ultima (7.475), con il keynote di Giacomo Zucco. Il 25 novembre è il giorno con più impression (3.334), all'indomani del post sul keynote.
+          </div>
+        </details>
+        <details class="callout">
+          <summary><span class="callout-title">Top 5 post del periodo</span></summary>
+          <div class="detail-body">
+            <table class="table-view visible" style="margin-bottom:8px;">
+              <thead><tr><th>Data</th><th>Impr.</th><th>Contenuto</th></tr></thead>
+              <tbody>
+                <tr><td>24 nov</td><td class="num">4.354</td><td>"Bitcoin's Dollar Problem": il keynote di Giacomo Zucco allo Stablecoin Summit (<strong>213 eng.</strong>, il massimo)</td></tr>
+                <tr><td>15 nov</td><td class="num">1.317</td><td>L'hackathon di Torino e le persone da tutto il mondo (123 eng.)</td></tr>
+                <tr><td>20 nov</td><td class="num">1.004</td><td>RGB Ecosystem Roundup di ottobre (86 eng.)</td></tr>
+                <tr><td>6 nov</td><td class="num">896</td><td>I vincitori dell'hackathon: Kit+ty, AIR-GB-LIGHTNING, Palka (71 eng.)</td></tr>
+                <tr><td>5 nov</td><td class="num">772</td><td>Citazione del team di KaleidoSwap (52 eng.)</td></tr>
+              </tbody>
+            </table>
+            Il secondo post sul keynote, con il link alla pagina e i sottotitoli in inglese e cinese, porta <strong>33 click sul link</strong> su 566 impression: l'80% dei click del mese.
+          </div>
+        </details>
+      </div>
+    </div>
+   </details>
+  </section>
+
+  <!-- ================= ASSOCIATION — SITO ================= -->
+  <section id="assoc-site" style="--section-accent:var(--channel-site);">
+   <details class="section-toggle" open>
+    <summary class="section-summary">
+    <div class="section-head">
+      <h2><span class="dot-lg" style="background:var(--channel-site);"></span>Sito — rgbprotocol.org</h2>
+      <p class="section-note">WP Statistics · 1 – 30 nov (30 giorni) vs 28 set – 1 nov (35 giorni), variazioni sulla media giornaliera</p>
+    </div>
+    </summary>
+
+    <div class="chart-card" style="margin-bottom:16px;">
+      <p class="chart-title">Andamento visite nel periodo (1 – 30 nov)</p>
+      <p class="chart-subtitle" style="margin:0 0 4px;font-weight:600;color:var(--text-secondary);">Views</p>
+      <svg class="chart-svg" id="chart-assoc-site-views"></svg>
+      <p class="chart-subtitle" style="margin:12px 0 4px;font-weight:600;color:var(--text-secondary);">Visitatori</p>
+      <svg class="chart-svg" id="chart-assoc-site-visitors"></svg>
+      <p class="section-note" style="margin-top:10px;">⚠️ <strong>Stima approssimativa:</strong> serie letta dal grafico della pagina Visitor Insights di WP Statistics e riportata ai totali reali (624 visitatori e 777 views); il 30 novembre è esatto (22 e 25). Con valori così bassi la lettura del grafico è meno precisa: i totali sono esatti, i valori giorno per giorno sono una ricostruzione.</p>
+    </div>
+
+    <div class="scorecard-grid" style="margin-bottom:16px;">
+      <div class="stat-tile">
+        <p class="stat-label">Visitatori</p>
+        <div class="stat-value-row">
+          <span class="stat-value">624</span>
+          <span class="stat-trend down">▼ −70%/giorno</span>
+        </div>
+        <p class="stat-caption">21/giorno vs 70 a ottobre (2.442 in 35 giorni)</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Views</p>
+        <div class="stat-value-row">
+          <span class="stat-value">777</span>
+          <span class="stat-trend down">▼ −70%/giorno</span>
+        </div>
+        <p class="stat-caption">26/giorno vs 86 a ottobre (2.998 in 35 giorni) · bounce rate 86,4% (86,8%)</p>
+      </div>
+      <div class="stat-tile">
+        <p class="stat-label">Visitatori da referral</p>
+        <div class="stat-value-row">
+          <span class="stat-value">171</span>
+          <span class="stat-trend down">▼ −87%/giorno</span>
+        </div>
+        <p class="stat-caption">5,7/giorno vs 44 a ottobre (1.547) · X 84 · motori di ricerca 67 (Google 57, Bing 7)</p>
+      </div>
+    </div>
+
+    <details class="callout warn">
+      <summary><span class="callout-title">Senza hackathon e Instagram il sito torna a circa 20 visitatori al giorno; picco con il keynote</span></summary>
+      <div class="detail-body">
+        <ul style="margin:0; padding-left:18px;">
+          <li><strong>Confronto:</strong> a ottobre il 58% delle visite era nella prima settimana, con la pagina dell'hackathon (1.671 views) e 840 referral da Instagram. Anche togliendo quella settimana, ottobre faceva 36 visitatori al giorno: novembre ne fa 21 (−42%).</li>
+          <li><strong>Settimane (stima dal grafico):</strong> circa 85 visitatori dal 2 all'8 novembre, 141 dal 9 al 15, 86 dal 16 al 22 e <strong>273 dal 23 al 29</strong>. Il picco è il <strong>24 novembre (circa 67 visitatori e 80 views)</strong>, giorno della pagina sul keynote di Giacomo Zucco; un altro picco l'11 novembre (circa 42).</li>
+          <li><strong>Fonti:</strong> t.co 84 referral, google.com 56, bing.com 7, bugbounty.fyi 4, dev.events 3. Instagram e Facebook, che a ottobre portavano oltre 1.000 visite, non compaiono più. Un visitatore arriva da ChatGPT sulla pagina del keynote.</li>
+          <li><strong>Contenuti:</strong> 2 comunicati pubblicati (roundup di ottobre e keynote), 267 visitatori e 318 views sui contenuti. Il più letto è il keynote di Giacomo Zucco (120 views), poi v0.11.1 su mainnet (38), la presenza dell'Association alle conferenze del 2026 (24), il roundup di ottobre (21) e l'ingresso di BiHelix nell'Association (16).</li>
+          <li><strong>Pubblico:</strong> Singapore 114 visitatori (18,3%), Stati Uniti 105, Cina 71, Italia 55 (1.281 a ottobre), Germania 28. Il desktop passa dal 38,5% al 69,5%: senza la campagna Instagram il pubblico da smartphone si riduce.</li>
+        </ul></div>
+    </details>
+
+    <div class="macro-grid" style="margin-top:16px;">
+      <div class="macro-card">
+        <h3>Pagine più visitate (views)</h3>
+        <ul class="macro-list">
+          <li><span>Home</span><span>242</span></li>
+          <li><span>Keynote di Giacomo Zucco</span><span>120</span></li>
+          <li><span>Bug Bounty</span><span>40</span></li>
+          <li><span>Members</span><span>39</span></li>
+          <li><span>v0.11.1 su mainnet (comunicato)</span><span>38</span></li>
+        </ul>
+        <p class="section-note" style="margin-top:8px;">Ottobre: pagina dell'hackathon 1.671, home 496.</p>
+      </div>
+      <div class="macro-card">
+        <h3>Top Paesi</h3>
+        <ul class="macro-list">
+          <li><span>Singapore</span><span>114</span></li>
+          <li><span>Stati Uniti</span><span>105</span></li>
+          <li><span>Cina</span><span>71</span></li>
+          <li><span>Italia</span><span>55</span></li>
+          <li><span>Germania</span><span>28</span></li>
+        </ul>
+      </div>
+      <div class="macro-card">
+        <h3>Top Referrer</h3>
+        <ul class="macro-list">
+          <li><span>t.co (X)</span><span>84</span></li>
+          <li><span>google.com</span><span>56</span></li>
+          <li><span>bing.com</span><span>7</span></li>
+          <li><span>bugbounty.fyi</span><span>4</span></li>
+          <li><span>dev.events</span><span>3</span></li>
+        </ul>
+      </div>
+      <div class="macro-card">
+        <h3>Dispositivi</h3>
+        <ul class="macro-list">
+          <li><span>Desktop</span><span>430 (69,5%)</span></li>
+          <li><span>Smartphone</span><span>187 (30,2%)</span></li>
+          <li><span>Tablet + phablet</span><span>2 (0,4%)</span></li>
+        </ul>
+        <p class="section-note" style="margin-top:8px;">Ottobre: desktop 38,5%, smartphone 50,8%, phablet 10%.</p>
+      </div>
+    </div>
+    <p class="section-note" style="margin-top:10px;">Fonte: WP Statistics, export del 1 dicembre (Overview, Visitor Insights, Geographic, Referrals, Content/Category Analytics), periodo "Last month" 1 – 30 novembre.</p>
+   </details>
+  </section>
+
+  <!-- ================= ASSOCIATION — COMUNICATI ED EVENTI ================= -->
+  <section id="assoc-events" style="--section-accent:var(--channel-community);">
+   <details class="section-toggle" open>
+    <summary class="section-summary">
+    <div class="section-head">
+      <h2><span class="dot-lg" style="background:var(--channel-community);"></span>Comunicati ed eventi</h2>
+      <p class="section-note">Comunicati pubblicati su rgbprotocol.org, annunci su X ed eventi del periodo</p>
+    </div>
+    </summary>
+    <div class="chart-card" style="overflow-x:auto;">
+      <table class="table-view visible">
+        <thead><tr><th>Data</th><th>Tipo</th><th>Cosa</th><th>Riscontro</th></tr></thead>
+        <tbody>
+          <tr><td>6 nov</td><td>X + YouTube</td><td>Video dei vincitori dell'hackathon</td><td>896 impression, 71 engagement</td></tr>
+          <tr><td>11–12 nov</td><td>Evento</td><td>Birkan Kayadibi a Bitcoin Histórico (San Salvador)</td><td>Picco del sito l'11 novembre (circa 42 visitatori)</td></tr>
+          <tr><td>15 nov</td><td>X</td><td>Post sull'hackathon di Torino</td><td>1.317 impression, 123 engagement</td></tr>
+          <tr><td>19–20 nov</td><td>Comunicato + X</td><td>RGB Ecosystem Roundup di ottobre</td><td>21 views sul sito; 1.004 impression su X; 12 citazioni Copilot il 19</td></tr>
+          <tr><td>23 nov</td><td>X</td><td>Nuova versione di RGB Protocol (v0.11.2-rc.2)</td><td>637 impression, 46 engagement</td></tr>
+          <tr><td>24 nov</td><td>Pagina + X</td><td>Keynote di Giacomo Zucco allo Stablecoin Summit, con sottotitoli EN e ZH</td><td>120 views, pagina più letta; 4.354 impression e 33 click sul link</td></tr>
+          <tr><td>25 nov</td><td>X</td><td>Intervista a Michael Chobanian, membro del board</td><td>446 impression, 48 engagement</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-note" style="margin-top:10px;">Fonti: log delle attività, X Analytics, WP Statistics. Le views dei comunicati sono quelle indicate da WP Statistics (Top Posts), con titoli abbreviati.</p>
+   </details>
+  </section>
+
+  <footer>
+    Report generato per RGB Protocol Association — canali dell'Association, novembre 2026 (2 – 29 novembre)
+  </footer>
+
+</div>
+
+<script>
+  // ============ SETTIMANE DEL REPORT ============
+  const periodLabels = {
+    w1: "2 – 8 nov",
+    w2: "9 – 15 nov",
+    w3: "16 – 22 nov",
+    w4: "23 – 29 nov",
+  };
+  const periodShort = { w1: "2–8 nov", w2: "9–15 nov", w3: "16–22 nov", w4: "23–29 nov" };
+  // Riga di riferimento: media a settimana di ottobre (28 set – 1 nov, 35 giorni; X fino al 31 ottobre)
+  const prevWeek = { label: "Media ott. (rif.)", clicks: 46, impr: 1067, ctr: "4,29%", pos: "4.9", xImpr: 40366, xEng: 854, xRate: "2,12%", xNet: "n.c." };
+
+  // ============ DATI ============
+  // Fonte: Grafico.csv (GSC, Performance on Search), export 1 dicembre 2026, tipo di ricerca Web
+  const searchDaily = {
+    w1: [
+      {date:'2 nov', clicks:2, impr:144, pos:4.4},
+      {date:'3 nov', clicks:2, impr:189, pos:4.6},
+      {date:'4 nov', clicks:3, impr:183, pos:4.7},
+      {date:'5 nov', clicks:5, impr:131, pos:4.6},
+      {date:'6 nov', clicks:3, impr:139, pos:6.2},
+      {date:'7 nov', clicks:4, impr:104, pos:4.7},
+      {date:'8 nov', clicks:2, impr:124, pos:5},
+    ],
+    w2: [
+      {date:'9 nov', clicks:5, impr:146, pos:4},
+      {date:'10 nov', clicks:6, impr:138, pos:4.4},
+      {date:'11 nov', clicks:8, impr:122, pos:5.8},
+      {date:'12 nov', clicks:2, impr:135, pos:4.5},
+      {date:'13 nov', clicks:4, impr:122, pos:4.8},
+      {date:'14 nov', clicks:3, impr:97, pos:6.6},
+      {date:'15 nov', clicks:0, impr:69, pos:5.9},
+    ],
+    w3: [
+      {date:'16 nov', clicks:3, impr:114, pos:5.4},
+      {date:'17 nov', clicks:5, impr:140, pos:4.9},
+      {date:'18 nov', clicks:5, impr:95, pos:4.3},
+      {date:'19 nov', clicks:1, impr:99, pos:5.5},
+      {date:'20 nov', clicks:3, impr:109, pos:3.7},
+      {date:'21 nov', clicks:0, impr:86, pos:5},
+      {date:'22 nov', clicks:3, impr:76, pos:4.9},
+    ],
+    w4: [
+      {date:'23 nov', clicks:7, impr:166, pos:4.7},
+      {date:'24 nov', clicks:7, impr:224, pos:5.4},
+      {date:'25 nov', clicks:6, impr:204, pos:4.9},
+      {date:'26 nov', clicks:5, impr:367, pos:23.3},
+      {date:'27 nov', clicks:4, impr:364, pos:20.2},
+      {date:'28 nov', clicks:3, impr:289, pos:16.9},
+      {date:'29 nov', clicks:3, impr:222, pos:9.4},
+    ],
+  };
+  // Fonte: account_overview_analytics.csv (X Analytics), export 1 dicembre 2026
+  const xDaily = {
+    w1: [
+      {date:'2 nov', impressions:6072, engagements:139, newFollows:46, unfollows:26},
+      {date:'3 nov', impressions:4939, engagements:109, newFollows:137, unfollows:30},
+      {date:'4 nov', impressions:8700, engagements:172, newFollows:1031, unfollows:44},
+      {date:'5 nov', impressions:12297, engagements:163, newFollows:542, unfollows:36},
+      {date:'6 nov', impressions:11963, engagements:197, newFollows:427, unfollows:31},
+      {date:'7 nov', impressions:8199, engagements:115, newFollows:457, unfollows:28},
+      {date:'8 nov', impressions:2577, engagements:51, newFollows:380, unfollows:38},
+    ],
+    w2: [
+      {date:'9 nov', impressions:7228, engagements:100, newFollows:407, unfollows:35},
+      {date:'10 nov', impressions:4345, engagements:92, newFollows:280, unfollows:31},
+      {date:'11 nov', impressions:4145, engagements:81, newFollows:164, unfollows:36},
+      {date:'12 nov', impressions:11938, engagements:288, newFollows:277, unfollows:24},
+      {date:'13 nov', impressions:4421, engagements:110, newFollows:187, unfollows:17},
+      {date:'14 nov', impressions:7085, engagements:94, newFollows:93, unfollows:26},
+      {date:'15 nov', impressions:1484, engagements:17, newFollows:57, unfollows:17},
+    ],
+    w3: [
+      {date:'16 nov', impressions:3375, engagements:61, newFollows:91, unfollows:28},
+      {date:'17 nov', impressions:3682, engagements:31, newFollows:32, unfollows:25},
+      {date:'18 nov', impressions:4506, engagements:72, newFollows:150, unfollows:25},
+      {date:'19 nov', impressions:4401, engagements:100, newFollows:72, unfollows:22},
+      {date:'20 nov', impressions:7319, engagements:134, newFollows:125, unfollows:19},
+      {date:'21 nov', impressions:2657, engagements:50, newFollows:165, unfollows:31},
+      {date:'22 nov', impressions:1444, engagements:24, newFollows:93, unfollows:19},
+    ],
+    w4: [
+      {date:'23 nov', impressions:6875, engagements:161, newFollows:111, unfollows:21},
+      {date:'24 nov', impressions:6909, engagements:91, newFollows:106, unfollows:19},
+      {date:'25 nov', impressions:5151, engagements:143, newFollows:377, unfollows:28},
+      {date:'26 nov', impressions:9063, engagements:255, newFollows:110, unfollows:28},
+      {date:'27 nov', impressions:3804, engagements:91, newFollows:126, unfollows:19},
+      {date:'28 nov', impressions:1230, engagements:13, newFollows:70, unfollows:22},
+      {date:'29 nov', impressions:877, engagements:7, newFollows:57, unfollows:16},
+    ],
+  };
+
+  // 1 nov dal report di ottobre; 2–15 nov dal report bisettimanale; 16–29 nov letti dal grafico di Visitor Insights e riportati ai totali; 30 nov esatto ("Yesterday" nell'export del 1 dicembre). Totali reali: 4.275 visitatori e 5.505 views
+  const siteDaily = [{date:'1 nov', visitors:124, views:164}, {date:'2 nov', visitors:112, views:137}, {date:'3 nov', visitors:143, views:190}, {date:'4 nov', visitors:180, views:228}, {date:'5 nov', visitors:194, views:236}, {date:'6 nov', visitors:203, views:245}, {date:'7 nov', visitors:158, views:222}, {date:'8 nov', visitors:143, views:160}, {date:'9 nov', visitors:99, views:133}, {date:'10 nov', visitors:101, views:124}, {date:'11 nov', visitors:158, views:225}, {date:'12 nov', visitors:133, views:161}, {date:'13 nov', visitors:120, views:145}, {date:'14 nov', visitors:110, views:135}, {date:'15 nov', visitors:73, views:86}, {date:'16 nov', visitors:108, views:134}, {date:'17 nov', visitors:125, views:157}, {date:'18 nov', visitors:115, views:134}, {date:'19 nov', visitors:128, views:164}, {date:'20 nov', visitors:128, views:152}, {date:'21 nov', visitors:95, views:114}, {date:'22 nov', visitors:120, views:137}, {date:'23 nov', visitors:154, views:197}, {date:'24 nov', visitors:212, views:277}, {date:'25 nov', visitors:204, views:268}, {date:'26 nov', visitors:212, views:396}, {date:'27 nov', visitors:158, views:201}, {date:'28 nov', visitors:128, views:149}, {date:'29 nov', visitors:129, views:180}, {date:'30 nov', visitors:208, views:254}];
+  // ============ MINI HELPER SVG CHARTS ============
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  // Single-series line chart with dots + hover title. Con dati vuoti mostra solo lo stato "non ancora inseriti".
+  function renderLineChart(svgId, data, valueKey, color, opts = {}) {
+    const svg = document.getElementById(svgId);
+    if (!svg) return;
+    svg.innerHTML = '';
+    const W = 600, H = 150, padL = 44, padB = 20, padT = 14, padR = 12;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const innerW = W - padL - padR, innerH = H - padT - padB;
+    svg.appendChild(el('line', { class: 'axis-line', x1: padL, y1: H - padB, x2: W - padR, y2: H - padB }));
+
+    if (!data.length) {
+      svg.appendChild(el('text', {
+        class: 'axis-label', x: W / 2, y: H / 2, 'text-anchor': 'middle'
+      })).textContent = 'Dati non ancora inseriti';
+      return;
+    }
+
+    const dataMax = Math.max(...data.map(d => d[valueKey]));
+    const dataMin = Math.min(...data.map(d => d[valueKey]));
+    const max = dataMax * 1.15;
+    const n = data.length;
+    const stepX = n > 1 ? innerW / (n - 1) : 0;
+
+    const fmtTick = (v) => v >= 1000 ? fmt(v) : (Number.isInteger(v) ? v : v.toFixed(1));
+    const tickVals = opts.invert ? [dataMin, (dataMin + dataMax) / 2, dataMax] : [0, max / 2, max];
+    tickVals.forEach(v => {
+      const frac = max > 0 ? (v / max) : 0;
+      const y = opts.invert ? (padT + frac * innerH) : (padT + innerH - frac * innerH);
+      svg.appendChild(el('line', {
+        x1: padL, y1: y, x2: W - padR, y2: y,
+        stroke: 'var(--border)', 'stroke-width': 1, 'stroke-dasharray': '2,3'
+      }));
+      svg.appendChild(el('text', {
+        class: 'axis-label', x: padL - 6, y: y + 3, 'text-anchor': 'end'
+      })).textContent = fmtTick(v);
+    });
+
+    const pts = data.map((d, i) => {
+      const x = padL + i * stepX;
+      const frac = max > 0 ? (d[valueKey] / max) * innerH : 0;
+      const y = opts.invert ? (padT + frac) : (padT + innerH - frac);
+      return [x, y];
+    });
+
+    const areaPts = `${padL},${H - padB} ` + pts.map(p => p.join(',')).join(' ') + ` ${padL + (n-1)*stepX},${H - padB}`;
+    svg.appendChild(el('polygon', { class: 'line-area', points: areaPts, fill: color }));
+    svg.appendChild(el('polyline', { class: 'line-path', points: pts.map(p => p.join(',')).join(' '), stroke: color }));
+
+    const labelEvery = n > 10 ? Math.ceil(n / 8) : 1;
+    data.forEach((d, i) => {
+      const [x, y] = pts[i];
+      const dot = el('circle', { class: 'line-dot', cx: x, cy: y, r: n > 10 ? 2.2 : 3, fill: color });
+      const title = el('title', {});
+      title.textContent = `${d.date}: ${fmt(d[valueKey])}`;
+      dot.appendChild(title);
+      svg.appendChild(dot);
+
+      if (i % labelEvery === 0 || i === n - 1) {
+        svg.appendChild(el('text', {
+          class: 'axis-label', x, y: H - 6, 'text-anchor': 'middle'
+        })).textContent = d.date.replace(/ (ago|set|ott|nov)$/, '');
+      }
+    });
+  }
+
+  const flatten = (obj) => Object.values(obj).flat();
+  const emptyRow = (cols) => `<tr>${'<td class="num">—</td>'.repeat(cols)}</tr>`;
+
+  // ============ RENDER: confronto tra settimane ============
+  function renderWeeklyCharts() {
+    const blue = cssVar('--accent-blue'), red = cssVar('--logo-red');
+    const green = cssVar('--logo-green'), gblue = cssVar('--logo-blue');
+
+    const allSearchDays = flatten(searchDaily);
+    renderLineChart('chart-monthly-search-clicks', allSearchDays, 'clicks', blue);
+    renderLineChart('chart-monthly-search-impressions', allSearchDays, 'impr', blue);
+    renderLineChart('chart-monthly-search-position', allSearchDays, 'pos', red, { invert: true });
+
+    const allXDays = flatten(xDaily);
+    renderLineChart('chart-monthly-social-impressions', allXDays, 'impressions', green);
+    renderLineChart('chart-monthly-social-engagement', allXDays, 'engagements', gblue);
+
+    // Tabelle riepilogo per settimana (una riga per settimana; valori "—" finché mancano i dati)
+    document.getElementById('weekly-search-table-body').innerHTML = Object.keys(periodLabels).map(k => {
+      const d = searchDaily[k];
+      if (!d.length) return `<tr><td>${periodShort[k]}</td>${'<td class="num">—</td>'.repeat(4)}</tr>`;
+      const clicks = d.reduce((s, x) => s + x.clicks, 0), impr = d.reduce((s, x) => s + x.impr, 0);
+      const pos = (d.reduce((s, x) => s + x.pos, 0) / d.length).toFixed(1);
+      const ctr = impr > 0 ? (clicks / impr * 100).toFixed(2).replace('.', ',') + '%' : '0%';
+      return `<tr><td>${periodShort[k]}</td><td class="num">${fmt(clicks)}</td><td class="num">${fmt(impr)}</td><td class="num">${ctr}</td><td class="num">${pos}</td></tr>`;
+    }).join('') + `<tr style="opacity:.7;"><td>${prevWeek.label}</td><td class="num">${fmt(prevWeek.clicks)}</td><td class="num">${fmt(prevWeek.impr)}</td><td class="num">${prevWeek.ctr}</td><td class="num">${prevWeek.pos}</td></tr>`;
+
+    document.getElementById('weekly-x-table-body').innerHTML = Object.keys(periodLabels).map(k => {
+      const d = xDaily[k];
+      if (!d.length) return `<tr><td>${periodShort[k]}</td>${'<td class="num">—</td>'.repeat(4)}</tr>`;
+      const impr = d.reduce((s, x) => s + x.impressions, 0), eng = d.reduce((s, x) => s + x.engagements, 0);
+      const net = d.reduce((s, x) => s + x.newFollows - x.unfollows, 0);
+      const rate = impr > 0 ? (eng / impr * 100).toFixed(2).replace('.', ',') + '%' : '0%';
+      return `<tr><td>${periodShort[k]}</td><td class="num">${fmt(impr)}</td><td class="num">${fmt(eng)}</td><td class="num">${rate}</td><td class="num">${net >= 0 ? '+' : ''}${net}</td></tr>`;
+    }).join('') + `<tr style="opacity:.7;"><td>${prevWeek.label}</td><td class="num">${fmt(prevWeek.xImpr)}</td><td class="num">${fmt(prevWeek.xEng)}</td><td class="num">${prevWeek.xRate}</td><td class="num">${prevWeek.xNet}</td></tr>`;
+  }
+
+  // ============ RENDER: andamento sito (WP Statistics) ============
+  function renderSiteTrend() {
+    renderLineChart('chart-site-views', siteDaily, 'views', cssVar('--navy'));
+    renderLineChart('chart-site-visitors', siteDaily, 'visitors', cssVar('--accent-blue'));
+  }
+
+  // ============ RENDER: drill-down giornaliero (entrambi i canali) ============
+  function renderDailyDrilldown(period) {
+    const blue = cssVar('--accent-blue'), green = cssVar('--logo-green');
+
+    // Search
+    const sData = searchDaily[period];
+    renderLineChart('chart-daily-clicks', sData, 'clicks', blue);
+    document.getElementById('daily-table-body').innerHTML = sData.length
+      ? sData.map(d => {
+          const ctr = d.impr > 0 ? ((d.clicks / d.impr) * 100).toFixed(2) + '%' : '0%';
+          return `<tr><td>${d.date}</td><td class="num">${fmt(d.clicks)}</td><td class="num">${fmt(d.impr)}</td><td class="num">${ctr}</td><td class="num">${d.pos}</td></tr>`;
+        }).join('')
+      : emptyRow(5);
+    if (sData.length) {
+      const sClicks = sData.reduce((s, d) => s + d.clicks, 0);
+      const sImpr = sData.reduce((s, d) => s + d.impr, 0);
+      const sAvgPos = (sData.reduce((s, d) => s + d.pos, 0) / sData.length).toFixed(1);
+      const sPeak = sData.reduce((a, b) => b.clicks > a.clicks ? b : a);
+      document.getElementById('narrative-callout').innerHTML =
+        `<strong>${periodLabels[period]}:</strong> ${fmt(sClicks)} click, ${fmt(sImpr)} impression, posizione media ${sAvgPos}. Top: ${sPeak.date} (${sPeak.clicks} click).`;
+    } else {
+      document.getElementById('narrative-callout').innerHTML = `<strong>${periodLabels[period]}:</strong> dati non ancora inseriti.`;
+    }
+
+    // X
+    const xData = xDaily[period];
+    renderLineChart('chart-daily-social', xData, 'impressions', green);
+    document.getElementById('social-table-body').innerHTML = xData.length
+      ? xData.map(d =>
+          `<tr><td>${d.date}</td><td class="num">${fmt(d.impressions)}</td><td class="num">${fmt(d.engagements)}</td><td class="num">${d.newFollows}</td><td class="num">${d.unfollows}</td></tr>`
+        ).join('')
+      : emptyRow(5);
+    if (xData.length) {
+      const xImpr = xData.reduce((s, d) => s + d.impressions, 0);
+      const xPeak = xData.reduce((a, b) => b.impressions > a.impressions ? b : a);
+      const xNet = xData.reduce((s, d) => s + d.newFollows - d.unfollows, 0);
+      document.getElementById('narrative-callout-social').innerHTML =
+        `<strong>${periodLabels[period]}:</strong> ${fmt(xImpr)} impression, picco ${xPeak.date} (${fmt(xPeak.impressions)}). Follower netti: ${xNet >= 0 ? '+' : ''}${xNet}.`;
+    } else {
+      document.getElementById('narrative-callout-social').innerHTML = `<strong>${periodLabels[period]}:</strong> dati non ancora inseriti.`;
+    }
+  }
+
+  // ============ Selettore settimana (unico, controlla entrambi i canali) ============
+  const selector = document.getElementById('periodSelector');
+  const currentLabel = document.getElementById('periodLabel');
+  Object.keys(periodLabels).forEach((k, i, arr) => {
+    const btn = document.createElement('button');
+    btn.className = 'period-btn' + (i === arr.length - 1 ? ' active' : '');
+    btn.dataset.period = k;
+    btn.textContent = periodLabels[k];
+    selector.insertBefore(btn, currentLabel.parentElement);
+  });
+  currentLabel.textContent = periodLabels[Object.keys(periodLabels).slice(-1)[0]];
+
+  selector.addEventListener('click', (e) => {
+    const btn = e.target.closest('.period-btn');
+    if (!btn) return;
+    selector.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentLabel.textContent = periodLabels[btn.dataset.period];
+    renderDailyDrilldown(btn.dataset.period);
+  });
+
+  // Toggle grafico <-> tabella
+  document.querySelectorAll('[data-toggle-table]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const table = document.getElementById(btn.dataset.toggleTable);
+      table.classList.toggle('visible');
+      btn.textContent = table.classList.contains('visible') ? 'Nascondi' : 'Tabella';
+    });
+  });
+
+  // ============ ASSOCIATION — DATI ============
+  // Fonte: account_overview_analytics.csv di @RGBAssociation, export 1 dicembre 2026 (2 – 29 nov)
+  const assocXDaily = [{date:'2 nov', impressions:1329, engagements:35, newFollows:9, unfollows:1}, {date:'3 nov', impressions:639, engagements:11, newFollows:5, unfollows:2}, {date:'4 nov', impressions:820, engagements:2, newFollows:4, unfollows:4}, {date:'5 nov', impressions:2166, engagements:58, newFollows:3, unfollows:7}, {date:'6 nov', impressions:1576, engagements:62, newFollows:6, unfollows:1}, {date:'7 nov', impressions:581, engagements:16, newFollows:3, unfollows:1}, {date:'8 nov', impressions:205, engagements:1, newFollows:1, unfollows:0}, {date:'9 nov', impressions:250, engagements:2, newFollows:1, unfollows:1}, {date:'10 nov', impressions:962, engagements:35, newFollows:2, unfollows:1}, {date:'11 nov', impressions:583, engagements:7, newFollows:1, unfollows:0}, {date:'12 nov', impressions:274, engagements:4, newFollows:3, unfollows:0}, {date:'13 nov', impressions:185, engagements:2, newFollows:4, unfollows:1}, {date:'14 nov', impressions:131, engagements:0, newFollows:0, unfollows:1}, {date:'15 nov', impressions:955, engagements:60, newFollows:3, unfollows:1}, {date:'16 nov', impressions:544, engagements:22, newFollows:2, unfollows:2}, {date:'17 nov', impressions:201, engagements:6, newFollows:1, unfollows:2}, {date:'18 nov', impressions:134, engagements:3, newFollows:2, unfollows:2}, {date:'19 nov', impressions:211, engagements:0, newFollows:2, unfollows:4}, {date:'20 nov', impressions:1037, engagements:43, newFollows:1, unfollows:0}, {date:'21 nov', impressions:217, engagements:8, newFollows:3, unfollows:4}, {date:'22 nov', impressions:140, engagements:0, newFollows:4, unfollows:0}, {date:'23 nov', impressions:739, engagements:38, newFollows:3, unfollows:2}, {date:'24 nov', impressions:1786, engagements:65, newFollows:7, unfollows:1}, {date:'25 nov', impressions:3334, engagements:87, newFollows:6, unfollows:3}, {date:'26 nov', impressions:1044, engagements:25, newFollows:16, unfollows:3}, {date:'27 nov', impressions:293, engagements:1, newFollows:7, unfollows:0}, {date:'28 nov', impressions:127, engagements:0, newFollows:2, unfollows:3}, {date:'29 nov', impressions:152, engagements:9, newFollows:7, unfollows:2}];
+  // Letta dal grafico di Visitor Insights di rgbprotocol.org (export del 1 dicembre), riportata sui totali reali: 624 visitatori e 777 views; 30 nov esatto
+  const assocSiteDaily = [{date:'1 nov', visitors:17, views:21}, {date:'2 nov', visitors:9, views:9}, {date:'3 nov', visitors:6, views:6}, {date:'4 nov', visitors:7, views:7}, {date:'5 nov', visitors:9, views:9}, {date:'6 nov', visitors:17, views:17}, {date:'7 nov', visitors:20, views:27}, {date:'8 nov', visitors:17, views:17}, {date:'9 nov', visitors:21, views:26}, {date:'10 nov', visitors:14, views:19}, {date:'11 nov', visitors:42, views:42}, {date:'12 nov', visitors:17, views:17}, {date:'13 nov', visitors:13, views:13}, {date:'14 nov', visitors:19, views:23}, {date:'15 nov', visitors:15, views:15}, {date:'16 nov', visitors:14, views:17}, {date:'17 nov', visitors:15, views:34}, {date:'18 nov', visitors:5, views:9}, {date:'19 nov', visitors:11, views:15}, {date:'20 nov', visitors:10, views:24}, {date:'21 nov', visitors:22, views:22}, {date:'22 nov', visitors:9, views:9}, {date:'23 nov', visitors:23, views:30}, {date:'24 nov', visitors:67, views:80}, {date:'25 nov', visitors:51, views:73}, {date:'26 nov', visitors:38, views:46}, {date:'27 nov', visitors:41, views:54}, {date:'28 nov', visitors:26, views:34}, {date:'29 nov', visitors:27, views:37}, {date:'30 nov', visitors:22, views:25}];
+  function renderAssociation() {
+    renderLineChart('chart-assoc-x-impressions', assocXDaily, 'impressions', cssVar('--logo-green'));
+    renderLineChart('chart-assoc-x-engagement', assocXDaily, 'engagements', cssVar('--logo-blue'));
+    renderLineChart('chart-assoc-site-views', assocSiteDaily, 'views', cssVar('--navy'));
+    renderLineChart('chart-assoc-site-visitors', assocSiteDaily, 'visitors', cssVar('--accent-blue'));
+    const rows = [];
+    for (let i = 0; i < assocXDaily.length; i += 7) {
+      const w = assocXDaily.slice(i, i + 7);
+      const t = w.reduce((a, d) => ({i: a.i + d.impressions, e: a.e + d.engagements, n: a.n + d.newFollows, u: a.u + d.unfollows}), {i:0, e:0, n:0, u:0});
+      rows.push(`<tr><td>${w[0].date} – ${w[w.length - 1].date}</td><td class="num">${fmt(t.i)}</td><td class="num">${fmt(t.e)}</td><td class="num">${t.n}</td><td class="num">${t.u}</td></tr>`);
+    }
+    document.getElementById('assoc-x-table-body').innerHTML = rows.join('');
+  }
+
+  // ============ Tab dei due canali; link diretto alla tab Association: #association ============
+  const tabButtons = document.querySelectorAll('.report-tab');
+  function showTab(name) {
+    tabButtons.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'));
+    document.getElementById('panel-hub').hidden = name !== 'hub';
+    document.getElementById('panel-association').hidden = name !== 'association';
+  }
+  const tabFromHash = () => /^#assoc/.test(location.hash) ? 'association' : 'hub';
+  tabButtons.forEach(b => b.addEventListener('click', () => {
+    showTab(b.dataset.tab);
+    history.replaceState(null, '', b.dataset.tab === 'association' ? '#association' : location.pathname + location.search);
+  }));
+  window.addEventListener('hashchange', () => showTab(tabFromHash()));
+
+  // ============ Init ============
+  renderAssociation();
+  showTab(tabFromHash());
+  renderWeeklyCharts();
+  renderSiteTrend();
+  renderDailyDrilldown(Object.keys(periodLabels).slice(-1)[0]);
+</script>
+</body>
+</html>
